@@ -1,0 +1,14 @@
+CREATE TABLE games (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  platforms TEXT[],       -- Postgres array or join table
+  release_date DATE,
+  storage_min NUMERIC,
+  storage_recommended NUMERIC,
+  how_to_play TEXT,
+  cheat_codes JSONB,     -- array of strings or structured objects
+  genres TEXT[],
+  tags TEXT[],
+  sources TEXT[]
+);
+CREATE INDEX idx_games_title ON games USING gin(to_tsvector('english', title));

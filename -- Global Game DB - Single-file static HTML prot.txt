@@ -1,0 +1,167 @@
+<!-- Global Game DB - Single-file static HTML prototype --><!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Global Game DB</title>
+  <meta name="description" content="Search and browse info about games: storage, how to play, cheat codes, platforms." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0b1020;--card:#0f1724;--muted:#98a0b3;--accent:#7c5cff}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;background:linear-gradient(180deg,var(--bg),#071029);color:#e6eef8}
+    .container{max-width:1100px;margin:36px auto;padding:24px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{height:52px;width:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4ad6d6);display:flex;align-items:center;justify-content:center;font-weight:800}
+    h1{margin:0;font-size:20px}
+    .search{display:flex;gap:8px;margin-top:16px}
+    input[type=search]{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    select{padding:12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:20px}
+    .results{background:var(--card);padding:18px;border-radius:12px;min-height:420px}
+    .sidebar{background:rgba(255,255,255,0.02);padding:18px;border-radius:12px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:10px;margin-bottom:12px}
+    .game-title{display:flex;align-items:center;gap:12px}
+    .game-thumb{width:64px;height:64px;border-radius:8px;background:#0b1220;display:flex;align-items:center;justify-content:center}
+    .meta{color:var(--muted);font-size:13px}
+    details{margin-top:8px}
+    pre{background:#071020;padding:12px;border-radius:8px;overflow:auto}
+    footer{margin-top:28px;color:var(--muted);font-size:13px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:13px;margin-right:6px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">GG</div>
+      <div>
+        <h1>Global Game DB</h1>
+        <div class="meta">Every game. Storage, how to play, cheat codes.</div>
+      </div>
+    </header><div class="search">
+  <input id="query" type="search" placeholder="Search games, platforms, tags..." />
+  <select id="platformFilter">
+    <option value="">All platforms</option>
+    <option>PC</option>
+    <option>PlayStation</option>
+    <option>Xbox</option>
+    <option>Nintendo</option>
+    <option>Mobile</option>
+  </select>
+  <button id="importBtn">Import sample JSON</button>
+</div>
+
+<div class="grid">
+  <main class="results" id="results">
+    <div class="card"><strong>Welcome</strong> — Search for a game or import the sample dataset to try the UI.</div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="card">
+      <strong>Filters</strong>
+      <div style="margin-top:8px">
+        <div class="pill">Open-world</div>
+        <div class="pill">Multiplayer</div>
+        <div class="pill">Singleplayer</div>
+        <div class="pill">RPG</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Selected game</strong>
+      <div id="selectedArea">
+        <div class="meta">No game selected.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>About</strong>
+      <p class="meta">This prototype stores data in the browser's memory (local JS array). It demonstrates how to display storage, how to play and cheat codes for each game.</p>
+    </div>
+  </aside>
+</div>
+
+<footer>Built for demo purposes — you would replace the sample data with a backend / database for a full catalogue.</footer>
+
+  </div>  <script>
+    // Sample dataset (small). Replace with API calls in production.
+    const sampleGames = [
+      {
+        id: 'gta5',
+        title: 'Grand Theft Auto V',
+        platforms: ['PC','PlayStation','Xbox'],
+        storageGB: {min: 72, recommended: 90},
+        howToPlay: 'Open-world action-adventure. Complete missions, explore map, drive vehicles, engage in combat. Tips: use cover in firefights, invest in properties to generate income.',
+        cheatCodes: ['PAINKILLER (invincibility)','FUGITIVE (increase wanted level)','SKYDIVE (parachute)']
+      },
+      {
+        id: 'minecraft',
+        title: 'Minecraft',
+        platforms: ['PC','Mobile','PlayStation','Xbox','Nintendo'],
+        storageGB: {min: 0.5, recommended: 1},
+        howToPlay: 'Sandbox building and survival. Gather resources, craft tools, build structures, and survive monsters at night. Start by punching trees to gather wood.',
+        cheatCodes: ['/gamemode creative','/give <player> <item> <amount>']
+      },
+      {
+        id: 'spyro',
+        title: 'Spyro Reignited Trilogy',
+        platforms: ['PC','PlayStation','Xbox','Nintendo'],
+        storageGB: {min: 14, recommended: 20},
+        howToPlay: 'Platformer. Use glide and charge attacks. Collect gems and free dragons. Revisit levels to find all collectibles.',
+        cheatCodes: []
+      }
+    ];
+
+    let games = [];
+
+    const resultsEl = document.getElementById('results');
+    const selectedArea = document.getElementById('selectedArea');
+
+    function renderList(list){
+      if(!list.length){ resultsEl.innerHTML = '<div class="card">No results.</div>'; return }
+      resultsEl.innerHTML = '';
+      list.forEach(g => {
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML = `
+          <div class="game-title">
+            <div class="game-thumb">${g.title.charAt(0)}</div>
+            <div>
+              <div style="font-weight:700">${g.title}</div>
+              <div class="meta">${g.platforms.join(' • ')} — ${g.storageGB.recommended || g.storageGB.min} GB recommended</div>
+            </div>
+          </div>
+          <details>
+            <summary>Quick info</summary>
+            <p><strong>How to play:</strong> ${g.howToPlay}</p>
+            <p><strong>Cheat codes:</strong> ${g.cheatCodes.length ? '<ul>'+g.cheatCodes.map(c=>'<li>'+c+'</li>').join('')+'</ul>' : 'None known.'}</p>
+            <button onclick="selectGame('${g.id}')">Select</button>
+          </details>
+        `;
+        resultsEl.appendChild(el);
+      })
+    }
+
+    function selectGame(id){
+      const g = games.find(x=>x.id===id);
+      if(!g) return;
+      selectedArea.innerHTML = `
+        <div style="font-weight:700">${g.title}</div>
+        <div class="meta">Platforms: ${g.platforms.join(', ')}</div>
+        <div style="margin-top:8px"><strong>Storage:</strong> ${g.storageGB.min} GB (min), ${g.storageGB.recommended || '—'} GB (recommended)</div>
+        <details style="margin-top:8px"><summary>How to play</summary><p>${g.howToPlay}</p></details>
+        <details style="margin-top:8px"><summary>Cheat codes</summary><p>${g.cheatCodes.length? '<ul>'+g.cheatCodes.map(c=>'<li>'+c+'</li>').join('') : 'None known.'}</p></details>
+      `;
+    }
+
+    document.getElementById('importBtn').addEventListener('click', ()=>{ games = sampleGames.slice(); renderList(games); });
+
+    document.getElementById('query').addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase();
+      const pf = document.getElementById('platformFilter').value;
+      const filtered = games.filter(g => (g.title.toLowerCase().includes(q) || g.howToPlay.toLowerCase().includes(q)) && (pf? g.platforms.includes(pf) : true));
+      renderList(filtered);
+    });
+
+    document.getElementById('platformFilter').addEventListener('change', ()=> document.getElementById('query').dispatchEvent(new Event('input')));
+  </script></body>
+</html>

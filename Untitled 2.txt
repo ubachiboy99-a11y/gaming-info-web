@@ -1,0 +1,12 @@
+{
+  "id": "slug-or-uuid",
+  "title": "Game Title",
+  "platforms": ["PC","PlayStation","Xbox"],
+  "release_date": "YYYY-MM-DD",
+  "storage_gb": {"min": 30, "recommended": 45},
+  "how_to_play": "Short gameplay summary / tips",
+  "cheat_codes": ["CODE1 - effect", "CODE2 - effect"],
+  "genres": ["RPG","Open-world"],
+  "tags": ["multiplayer","co-op"],
+  "sources": ["source-url-or-credit"]
+}
